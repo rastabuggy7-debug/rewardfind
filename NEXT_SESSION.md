@@ -71,3 +71,16 @@ Cloudflare references checked 2026-12-25:
 
 ## Exact current handoff
 The owner must complete the GitHub and Cloudflare account authorization/deployment steps; I cannot publish to the owner's accounts without their authorization. Once deployed, provide the `workers.dev` URL. Next development work: harden bounded request-body reading and rate limiting, then add legal pages after the owner supplies the legal name and contact email. Do not implement user accounts, payouts, or partner callbacks before partner approval and required Uganda compliance steps.
+
+
+## Rewardfind discovery implementation update (2026-12-25)
+- Added migrations/0001_discovery.sql: candidate queue, approved dynamic providers, health-check history, rotating monitor cursor, and hashed-IP submission rate limits.
+- Added src/discovery.js: HTTPS host validation, duplicate-safe candidate intake, token-protected review endpoints, and bounded rotating health checks.
+- Updated worker.js: bounded streaming request-body reads, /api/candidates, protected /api/admin/*, dynamic provider listing, and a scheduled monitor handler.
+- Updated wrangler.jsonc: D1 binding DB and Cron schedule 0 */6 * * *.
+- Added a website suggestion form without changing the existing page's overall design.
+- Added test/discovery.test.js and included the discovery module in build syntax checks.
+- IMPORTANT: D1 migration has NOT been applied remotely; ADMIN_TOKEN has NOT been set; no live Cron execution or end-to-end tests have been confirmed. Do not claim the feature is live until those steps are complete.
+- Scope limitation: new candidates currently come from user suggestions, not an autonomous web crawler. HTTP checks establish reachability only, not reward legitimacy or partnership.
+- Next: apply migrations/0001_discovery.sql to remote rewardfind-db; set a strong Worker secret named ADMIN_TOKEN; verify deployment; run npm test and npm run build in a real checkout; test suggestion, review, and scheduled checks.
+- Preserve existing page design and do not touch similar-plugins.
