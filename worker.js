@@ -1,6 +1,7 @@
 // Cloudflare entry point. Static assets are served by the assets layer.
 import { api, MAX_BODY } from './src/api.js';
 import { submitCandidate, adminRequest, runMonitor } from './src/discovery.js';
+import { runAutoDiscovery } from './src/auto-discovery.js';
 
 async function readLimited(req) {
   if (!req.body) return '';
@@ -43,24 +44,21 @@ async function rateLimited(db, req) {
 async function providerList(db) {
   const baseProviders = api('GET', '/api/providers')[1];
   try {
-  const [dynamic, checks] = await Promise.all([
-    db.prepare("SELECT id, name, host, website, status FROM dynamic_providers ORDER BY name").all(),
-    db.prepare('SELECT provider_id, status, checked_at, http_status FROM provider_checks').all()
-  ]);
-  const statusById = new Map((checks.results || []).map(x => [x.provider_id, x]));
-  const base = baseProviders.map(p => ({
-    ...p, availability: statusById.get(p.id) || null
-  }));
-  const added = (dynamic.results || []).map(p => ({
-    id: 'dynamic-' + p.id, name: p.name, website: p.website, hosts: [p.host],
-    integrationStatus: 'not_integrated', taskCategories: null, integrationMethod: null,
-    authentication: null, currencies: null, withdrawals: null,
-    note: 'Community-submitted website reviewed by Rewardfind. No tasks, account access, or payouts are integrated.',
-    availability: statusById.get('dynamic-' + p.id) || { status: p.status }
-  }));
-  return [...base, ...added];
+    const [dynamic, checks] = await Promise.all([
+      db.prepare("SELECT id, name, host, website, status FROM dynamic_providers ORDER BY name").all(),
+      db.prepare('SELECT provider_id, status, checked_at, http_status FROM provider_checks').all()
+    ]);
+    const statusById = new Map((checks.results || []).map(x => [x.provider_id, x]));
+    const base = baseProviders.map(p => ({ ...p, availability: statusById.get(p.id) || null }));
+    const added = (dynamic.results || []).map(p => ({
+      id: 'dynamic-' + p.id, name: p.name, website: p.website, hosts: [p.host],
+      integrationStatus: 'not_integrated', taskCategories: null, integrationMethod: null,
+      authentication: null, currencies: null, withdrawals: null,
+      note: 'Automatically screened candidate. Screening is not proof of legitimacy or partnership; no tasks, account access, or payouts are integrated.',
+      availability: statusById.get('dynamic-' + p.id) || { status: p.status }
+    }));
+    return [...base, ...added];
   } catch {
-    // Keep the existing site usable if the owner has not run the D1 migration yet.
     return baseProviders;
   }
 }
@@ -99,6 +97,9 @@ export default {
   },
   async scheduled(controller, env, ctx) {
     if (!env.DB) return;
-    ctx.waitUntil(runMonitor(env.DB, 8));
+    ctx.waitUntil((async () => {
+      await runAutoDiscovery(env.DB, 5);
+      await runMonitor(env.DB, 8);
+    })());
   }
 };
