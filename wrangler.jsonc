@@ -11,5 +11,10 @@
       "database_name": "rewardfind-db",
       "database_id": "b8dcc322-8f65-4efc-8a06-739bbd1815ef"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "0 */6 * * *"
+    ]
+  }
 }
