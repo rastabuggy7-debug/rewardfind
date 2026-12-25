@@ -68,7 +68,6 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
-    if (!env.DB) return Response.json({ ok: false, message: 'Database is not connected yet.' }, { status: 503 });
     let body = '';
     if (req.method === 'POST') {
       try { body = await readLimited(req); }
@@ -78,20 +77,24 @@ export default {
       }
     }
     if (url.pathname === '/api/providers' && req.method === 'GET') {
-      return Response.json(await providerList(env.DB), { headers: { 'X-Content-Type-Options': 'nosniff' } });
+      return Response.json(env?.DB ? await providerList(env.DB) : api('GET', '/api/providers')[1], { headers: { 'X-Content-Type-Options': 'nosniff' } });
     }
     if (url.pathname === '/api/discover' && req.method === 'POST') {
       const [status, data] = api(req.method, url.pathname, body);
       return Response.json(data, { status, headers: { 'X-Content-Type-Options': 'nosniff' } });
     }
     if (url.pathname === '/api/candidates' && req.method === 'POST') {
+      if (!env?.DB) return Response.json({ ok: false, message: 'Database is not connected yet.' }, { status: 503 });
       if (await rateLimited(env.DB, req)) return Response.json({ ok: false, message: 'Too many submissions. Please try again later.' }, { status: 429 });
       let data;
       try { data = JSON.parse(body); } catch { return Response.json({ ok: false, message: 'Invalid request.' }, { status: 400 }); }
       const result = await submitCandidate(env.DB, data.url);
       return Response.json(result.body, { status: result.status });
     }
-    if (url.pathname.startsWith('/api/admin/')) return adminRequest(req, env, env.DB, url.pathname, body);
+    if (url.pathname.startsWith('/api/admin/')) {
+      if (!env?.DB) return Response.json({ ok: false, message: 'Database is not connected yet.' }, { status: 503 });
+      return adminRequest(req, env, env.DB, url.pathname, body);
+    }
     return Response.json({ ok: false, message: 'Not found.' }, { status: 404 });
   },
   async scheduled(controller, env, ctx) {
