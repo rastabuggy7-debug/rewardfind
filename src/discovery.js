@@ -62,10 +62,13 @@ async function checkHost(host) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch('https://' + host + '/', {
-      method: 'HEAD', redirect: 'manual', signal: controller.signal,
-      headers: { 'User-Agent': 'Rewardfind-Availability-Monitor/1.0' }
-    });
+    const endpoint = 'https://' + host + '/';
+    const headers = { 'User-Agent': 'Rewardfind-Availability-Monitor/1.0' };
+    let response = await fetch(endpoint, { method: 'HEAD', redirect: 'manual', signal: controller.signal, headers });
+    if (response.status === 405 || response.status === 501) {
+      response = await fetch(endpoint, { method: 'GET', redirect: 'manual', signal: controller.signal,
+        headers: { ...headers, Range: 'bytes=0-0' } });
+    }
     const reachable = response.status >= 200 && response.status < 400;
     const indeterminate = response.status === 403 || response.status === 429;
     return { ok: reachable || indeterminate, indeterminate, status: response.status, detail: indeterminate ? 'Site blocked or rate-limited the monitor; availability is inconclusive.' : reachable ? 'Site responded.' : 'Site returned an HTTP error.' };
