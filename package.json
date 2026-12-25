@@ -9,6 +9,6 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "build": "node --check server.js && node --check worker.js && node --check src/api.js && node --check src/providers.js && node --check src/recognize.js && node --check src/discovery.js && node --check public/app.js"
+    "build": "node --check server.js && node --check worker.js && node --check src/api.js && node --check src/providers.js && node --check src/recognize.js && node --check src/discovery.js && node --check src/auto-discovery.js && node --check public/app.js"
   }
 }
