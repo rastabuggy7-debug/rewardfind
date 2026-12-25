@@ -1,7 +1,7 @@
 import { providers } from './providers.js';
 
 const MAX_CANDIDATE_LENGTH = 2048;
-const HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const HOST_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 function parseCandidate(input) {
   if (typeof input !== 'string' || !input.trim() || input.length > MAX_CANDIDATE_LENGTH) return null;
   let value = input.trim();
@@ -66,7 +66,7 @@ async function checkHost(host) {
       method: 'HEAD', redirect: 'manual', signal: controller.signal,
       headers: { 'User-Agent': 'Rewardfind-Availability-Monitor/1.0' }
     });
-    return { ok: response.status >= 200 && response.status < 400, status: response.status, detail: response.status >= 200 && response.status < 400 ? 'Site responded.' : 'Site returned an HTTP error.' };
+    const reachable = response.status >= 200 && response.status < 400;\n    const indeterminate = response.status === 403 || response.status === 429;\n    return { ok: reachable || indeterminate, indeterminate, status: response.status, detail: indeterminate ? 'Site blocked or rate-limited the monitor; availability is inconclusive.' : reachable ? 'Site responded.' : 'Site returned an HTTP error.' };
   } catch {
     return { ok: false, indeterminate: false, status: null, detail: 'Connection failed or timed out.' };
   } finally { clearTimeout(timeout); }
