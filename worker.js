@@ -41,12 +41,14 @@ async function rateLimited(db, req) {
   return Number(row?.request_count || 0) > 10;
 }
 async function providerList(db) {
+  const baseProviders = api('GET', '/api/providers')[1];
+  try {
   const [dynamic, checks] = await Promise.all([
     db.prepare("SELECT id, name, host, website, status FROM dynamic_providers ORDER BY name").all(),
     db.prepare('SELECT provider_id, status, checked_at, http_status FROM provider_checks').all()
   ]);
   const statusById = new Map((checks.results || []).map(x => [x.provider_id, x]));
-  const base = api('GET', '/api/providers')[1].map(p => ({
+  const base = baseProviders.map(p => ({
     ...p, availability: statusById.get(p.id) || null
   }));
   const added = (dynamic.results || []).map(p => ({
@@ -57,6 +59,10 @@ async function providerList(db) {
     availability: statusById.get('dynamic-' + p.id) || { status: p.status }
   }));
   return [...base, ...added];
+  } catch {
+    // Keep the existing site usable if the owner has not run the D1 migration yet.
+    return baseProviders;
+  }
 }
 export default {
   async fetch(req, env) {
