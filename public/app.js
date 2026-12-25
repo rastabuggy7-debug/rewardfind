@@ -27,3 +27,17 @@ $('search').addEventListener('submit', async event => {
   } catch { $('status').textContent = 'Could not reach the server. Try again.'; }
   finally { $('go').disabled = false; }
 });
+
+$('suggest').addEventListener('submit', async event => {
+  event.preventDefault();
+  $('suggest-go').disabled = true;
+  $('suggest-status').textContent = 'Submitting for review…';
+  try {
+    const res = await fetch('/api/candidates', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: $('candidate-url').value }) });
+    const data = await res.json();
+    $('suggest-status').textContent = data.message || 'Submission complete.';
+    if (data.ok) $('candidate-url').value = '';
+  } catch { $('suggest-status').textContent = 'Could not submit right now. Please try again later.'; }
+  finally { $('suggest-go').disabled = false; }
+});
