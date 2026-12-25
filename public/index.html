@@ -12,6 +12,17 @@
 <p id="status" role="status"></p>
 <section id="results" aria-live="polite" hidden></section>
 <details><summary>Supported platforms (recognized, not yet connected)</summary><ul id="platforms"></ul></details>
+<section aria-labelledby="suggest-title">
+<h2 id="suggest-title">Suggest a rewards website</h2>
+<p>Know a rewards site we should review? Submit its link. It will not be listed as supported until a review is complete.</p>
+<form id="suggest" novalidate>
+<label for="candidate-url" class="sr">Website to suggest</label>
+<input id="candidate-url" inputmode="url" autocomplete="url" placeholder="https://example.com" required>
+<button id="suggest-go">Suggest website</button>
+</form>
+<p id="suggest-status" role="status"></p>
+<p>Availability checks only show whether a website responds. They do not verify its rewards, safety, or partnership status.</p>
+</section>
 <footer><p><b>Confirmed rewards:</b> tracking is not available yet.</p>
 <p><b>Withdrawals:</b> no payment method is connected yet.</p></footer>
 </main><script src="/app.js"></script></body></html>
