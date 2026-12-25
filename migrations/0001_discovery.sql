@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS dynamic_providers (
   name TEXT NOT NULL,
   host TEXT NOT NULL UNIQUE,
   website TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'verified' CHECK(status IN ('verified','temporarily_unavailable','under_review','discontinued')),
+  status TEXT NOT NULL DEFAULT 'under_review' CHECK(status IN ('verified','temporarily_unavailable','under_review','discontinued')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS provider_checks (
