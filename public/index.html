@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewardfind</title><link rel="stylesheet" href="/style.css"></head><body>
+<main>
+<h1>Rewardfind</h1>
+<p>Paste a rewards site link to see what it offers.</p>
+<form id="search" novalidate>
+<label for="url" class="sr">Rewards website link</label>
+<input id="url" inputmode="url" autocomplete="off" placeholder="cointiply.com" required>
+<button id="go">Discover rewards</button>
+</form>
+<p id="status" role="status"></p>
+<section id="results" aria-live="polite" hidden></section>
+<details><summary>Supported platforms (recognized, not yet connected)</summary><ul id="platforms"></ul></details>
+<footer><p><b>Confirmed rewards:</b> tracking is not available yet.</p>
+<p><b>Withdrawals:</b> no payment method is connected yet.</p></footer>
+</main><script src="/app.js"></script></body></html>
