@@ -66,7 +66,9 @@ async function checkHost(host) {
       method: 'HEAD', redirect: 'manual', signal: controller.signal,
       headers: { 'User-Agent': 'Rewardfind-Availability-Monitor/1.0' }
     });
-    const reachable = response.status >= 200 && response.status < 400;\n    const indeterminate = response.status === 403 || response.status === 429;\n    return { ok: reachable || indeterminate, indeterminate, status: response.status, detail: indeterminate ? 'Site blocked or rate-limited the monitor; availability is inconclusive.' : reachable ? 'Site responded.' : 'Site returned an HTTP error.' };
+    const reachable = response.status >= 200 && response.status < 400;
+    const indeterminate = response.status === 403 || response.status === 429;
+    return { ok: reachable || indeterminate, indeterminate, status: response.status, detail: indeterminate ? 'Site blocked or rate-limited the monitor; availability is inconclusive.' : reachable ? 'Site responded.' : 'Site returned an HTTP error.' };
   } catch {
     return { ok: false, indeterminate: false, status: null, detail: 'Connection failed or timed out.' };
   } finally { clearTimeout(timeout); }
