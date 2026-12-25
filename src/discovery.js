@@ -68,7 +68,7 @@ async function checkHost(host) {
     });
     return { ok: response.status >= 200 && response.status < 400, status: response.status, detail: response.status >= 200 && response.status < 400 ? 'Site responded.' : 'Site returned an HTTP error.' };
   } catch {
-    return { ok: false, status: null, detail: 'Connection failed or timed out.' };
+    return { ok: false, indeterminate: false, status: null, detail: 'Connection failed or timed out.' };
   } finally { clearTimeout(timeout); }
 }
 export async function runMonitor(db, batchSize = 8) {
@@ -81,9 +81,9 @@ export async function runMonitor(db, batchSize = 8) {
   for (const item of selected) {
     const result = await checkHost(item.host);
     const previous = await db.prepare('SELECT consecutive_failures, consecutive_successes FROM provider_checks WHERE provider_id=?').bind(item.id).first();
-    const failures = result.ok ? 0 : Number(previous?.consecutive_failures || 0) + 1;
-    const successes = result.ok ? Number(previous?.consecutive_successes || 0) + 1 : 0;
-    const status = failures >= 3 ? 'temporarily_unavailable' : successes >= 2 ? 'verified' : (previous ? 'under_review' : 'unknown');
+    const failures = result.indeterminate ? Number(previous?.consecutive_failures || 0) : result.ok ? 0 : Number(previous?.consecutive_failures || 0) + 1;
+    const successes = result.indeterminate ? Number(previous?.consecutive_successes || 0) : result.ok ? Number(previous?.consecutive_successes || 0) + 1 : 0;
+    const status = result.indeterminate ? (previous?.status || 'under_review') : failures >= 3 ? 'temporarily_unavailable' : successes >= 2 ? 'verified' : (previous ? 'under_review' : 'unknown');
     await db.prepare(`INSERT INTO provider_checks (provider_id, host, status, consecutive_failures, consecutive_successes, checked_at, http_status, detail)
       VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
       ON CONFLICT(provider_id) DO UPDATE SET host=excluded.host, status=excluded.status,
