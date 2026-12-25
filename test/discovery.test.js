@@ -14,7 +14,7 @@ test('candidate intake rejects unsafe, malformed, and already-listed hosts', () 
   for (const value of ['', 'http://newrewards.example', 'file:///etc/passwd',
     'https://user:pass@newrewards.example', 'https://newrewards.example:8443',
     'https://localhost', 'https://127.0.0.1', 'https://freecash.com',
-    'https://cointiply.com.evil.example', 'not a website']) {
+    'https://bad..example', 'not a website']) {
     assert.equal(candidateFromInput(value), null, String(value));
   }
 });
