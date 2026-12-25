@@ -45,7 +45,7 @@ async function providerList(db) {
   const baseProviders = api('GET', '/api/providers')[1];
   try {
     const [dynamic, checks] = await Promise.all([
-      db.prepare("SELECT id, name, host, website, status FROM dynamic_providers ORDER BY name").all(),
+      db.prepare("SELECT id, name, host, website, status FROM dynamic_providers WHERE status IN ('verified','temporarily_unavailable') ORDER BY name").all(),
       db.prepare('SELECT provider_id, status, checked_at, http_status FROM provider_checks').all()
     ]);
     const statusById = new Map((checks.results || []).map(x => [x.provider_id, x]));
